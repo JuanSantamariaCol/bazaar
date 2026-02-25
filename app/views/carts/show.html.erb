@@ -1,0 +1,73 @@
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <h1 class="text-3xl font-bold text-gray-900 mb-8">Shopping Cart</h1>
+
+  <% if current_cart.empty? %>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+      <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
+      </svg>
+      <p class="text-gray-500 text-lg mb-4">Your cart is empty</p>
+      <%= link_to "Continue Shopping", products_path, class: "inline-block bg-indigo-600 text-white font-semibold px-6 py-2.5 rounded-lg hover:bg-indigo-700 transition" %>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-3 text-sm font-medium text-gray-500">Product</th>
+            <th class="text-center px-6 py-3 text-sm font-medium text-gray-500">Price</th>
+            <th class="text-center px-6 py-3 text-sm font-medium text-gray-500">Quantity</th>
+            <th class="text-right px-6 py-3 text-sm font-medium text-gray-500">Subtotal</th>
+            <th class="px-6 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <% @line_items.each do |product, quantity| %>
+            <tr>
+              <td class="px-6 py-4">
+                <div class="flex items-center space-x-4">
+                  <% if product.image_url.present? %>
+                    <img src="<%= product.image_url %>" alt="<%= product.name %>" class="w-16 h-16 object-cover rounded-lg">
+                  <% else %>
+                    <div class="w-16 h-16 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg flex items-center justify-center">
+                      <svg class="w-8 h-8 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                      </svg>
+                    </div>
+                  <% end %>
+                  <div>
+                    <%= link_to product.name, product_path(product.slug), class: "font-medium text-gray-900 hover:text-indigo-600" %>
+                    <p class="text-sm text-gray-500"><%= product.category.name %></p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-center text-gray-700"><%= number_to_currency(product.price) %></td>
+              <td class="px-6 py-4 text-center">
+                <%= form_with url: cart_path, method: :patch, class: "flex items-center justify-center space-x-2" do |f| %>
+                  <%= f.hidden_field :product_id, value: product.id %>
+                  <%= f.number_field :quantity, value: quantity, min: 1, max: product.stock, class: "w-16 border border-gray-300 rounded-lg px-2 py-1 text-center text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+                  <%= f.submit "Update", class: "text-sm text-indigo-600 hover:text-indigo-700 font-medium cursor-pointer" %>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 text-right font-medium text-gray-900"><%= number_to_currency(product.price * quantity) %></td>
+              <td class="px-6 py-4 text-right">
+                <%= button_to "Remove", remove_cart_path(product_id: product.id), method: :delete, class: "text-sm text-red-600 hover:text-red-700 font-medium cursor-pointer" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <div class="border-t border-gray-200 px-6 py-6">
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-medium text-gray-700">Total</span>
+          <span class="text-2xl font-bold text-gray-900"><%= number_to_currency(current_cart.subtotal) %></span>
+        </div>
+        <div class="flex justify-between items-center mt-6">
+          <%= link_to "Continue Shopping", products_path, class: "text-indigo-600 hover:text-indigo-700 font-medium" %>
+          <%= link_to "Proceed to Checkout", new_checkout_path, class: "bg-indigo-600 text-white font-semibold px-8 py-3 rounded-lg hover:bg-indigo-700 transition" %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

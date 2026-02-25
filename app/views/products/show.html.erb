@@ -1,0 +1,53 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <nav class="mb-6">
+    <%= link_to "← Back to products", products_path, class: "text-indigo-600 hover:text-indigo-700 text-sm font-medium" %>
+  </nav>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="grid md:grid-cols-2 gap-0">
+      <div class="bg-gray-100">
+        <% if @product.image_url.present? %>
+          <img src="<%= @product.image_url %>" alt="<%= @product.name %>" class="w-full h-full object-cover aspect-square">
+        <% else %>
+          <div class="aspect-square flex items-center justify-center bg-gradient-to-br from-indigo-50 to-purple-50">
+            <svg class="w-24 h-24 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="p-8 flex flex-col justify-center">
+        <p class="text-sm text-indigo-600 font-medium mb-2"><%= @product.category.name %></p>
+        <h1 class="text-3xl font-bold text-gray-900 mb-4"><%= @product.name %></h1>
+        <p class="text-gray-600 mb-6 leading-relaxed"><%= @product.description %></p>
+
+        <div class="mb-6">
+          <span class="text-3xl font-bold text-gray-900"><%= number_to_currency(@product.price) %></span>
+        </div>
+
+        <% if @product.in_stock? %>
+          <p class="text-sm text-green-600 mb-4"><%= @product.stock %> in stock</p>
+          <%= form_with url: add_cart_path, method: :post, class: "flex items-center space-x-3" do |f| %>
+            <%= f.hidden_field :product_id, value: @product.id %>
+            <%= f.number_field :quantity, value: 1, min: 1, max: @product.stock, class: "w-20 border border-gray-300 rounded-lg px-3 py-2 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+            <%= f.submit "Add to Cart", class: "bg-indigo-600 text-white font-semibold px-8 py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer" %>
+          <% end %>
+        <% else %>
+          <p class="text-red-500 font-medium">Out of stock</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <% if @related_products.any? %>
+    <div class="mt-12">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Related Products</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+        <% @related_products.each do |product| %>
+          <%= render "shared/product_card", product: product %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

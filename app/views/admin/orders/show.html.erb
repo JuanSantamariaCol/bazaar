@@ -1,0 +1,60 @@
+<div class="mb-6">
+  <%= link_to "← Back to orders", admin_orders_path, class: "text-indigo-600 hover:text-indigo-700 text-sm font-medium" %>
+</div>
+
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h1 class="text-lg font-bold text-gray-900">Order #<%= @order.id %></h1>
+        <p class="text-sm text-gray-500"><%= @order.created_at.strftime("%B %d, %Y at %I:%M %p") %></p>
+      </div>
+
+      <div class="divide-y divide-gray-200">
+        <% @order.order_items.each do |item| %>
+          <div class="px-6 py-4 flex justify-between items-center">
+            <div>
+              <p class="font-medium text-gray-900"><%= item.product.name %></p>
+              <p class="text-sm text-gray-500">Qty: <%= item.quantity %> × <%= number_to_currency(item.unit_price) %></p>
+            </div>
+            <span class="font-medium text-gray-900"><%= number_to_currency(item.subtotal) %></span>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
+        <div class="flex justify-between items-center">
+          <span class="font-semibold text-gray-900">Total</span>
+          <span class="text-xl font-bold text-gray-900"><%= number_to_currency(@order.total) %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h3 class="font-semibold text-gray-900 mb-4">Update Status</h3>
+      <%= form_with model: [:admin, @order], method: :patch do |f| %>
+        <div class="space-y-3">
+          <%= f.select :status, Order::STATUSES.map { |s| [s.capitalize, s] }, {}, class: "w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" %>
+          <%= f.submit "Update Status", class: "w-full bg-indigo-600 text-white font-medium py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h3 class="font-semibold text-gray-900 mb-2">Customer</h3>
+      <p class="text-gray-600 text-sm"><%= @order.email %></p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h3 class="font-semibold text-gray-900 mb-2">Shipping Address</h3>
+      <p class="text-gray-600 text-sm">
+        <%= @order.address_line1 %><br>
+        <% if @order.address_line2.present? %><%= @order.address_line2 %><br><% end %>
+        <%= @order.city %>, <%= @order.state %> <%= @order.zip %><br>
+        <%= @order.country %>
+      </p>
+    </div>
+  </div>
+</div>
